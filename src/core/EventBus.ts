@@ -1,6 +1,6 @@
 // Typed pub/sub — the contract between systems (economy, tycoon, vehicles, UI, audio).
 
-export type VehicleKind = 'car' | 'boat' | 'air';
+export type VehicleKind = 'car' | 'boat' | 'air' | 'plane';
 
 export interface GameEvents {
   moneyChanged: { money: number; delta: number };
@@ -11,12 +11,16 @@ export interface GameEvents {
   buttonsAvailable: { ids: string[] };
   purchaseDenied: { id: string };
   vehicleUnlocked: { kind: VehicleKind; tier: number; name: string };
-  vehicleEntered: { kind: VehicleKind };
+  vehicleEntered: { kind: VehicleKind; tier: number };
   vehicleExited: { kind: VehicleKind };
   toast: { text: string; icon?: string; kind?: 'info' | 'money' | 'unlock' | 'win' };
-  activity: { kind: 'crate' | 'treasure' | 'rings' | 'trial'; state: 'spawned' | 'started' | 'progress' | 'done' | 'failed'; text?: string };
+  activity: { kind: 'crate' | 'treasure' | 'rings' | 'trial' | 'race'; state: 'spawned' | 'started' | 'progress' | 'done' | 'failed'; text?: string };
   win: Record<string, never>;
   splash: { x: number; z: number };
+  /** The lighthouse spyglass spotted bonus treasure out at sea. */
+  treasureSpotted: { count: number };
+  /** One-off sound effects requested by mini-games. */
+  sfx: { name: 'whistle' | 'kick' | 'cheer' | 'post' | 'groan'; volume?: number };
 }
 
 type Handler<T> = (payload: T) => void;

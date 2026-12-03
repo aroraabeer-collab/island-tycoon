@@ -16,7 +16,10 @@ export class Treasure implements Activity {
   private timer = 2;
   prompt: string | null = null;
 
-  constructor(private scene: THREE.Scene) {}
+  constructor(private scene: THREE.Scene) {
+    // Spotted from the lighthouse spyglass: extra chests beyond the usual limit.
+    bus.on('treasureSpotted', ({ count }) => { for (let i = 0; i < count; i++) this.spawn(); });
+  }
 
   private spawn() {
     for (let tries = 0; tries < 60; tries++) {

@@ -163,7 +163,32 @@ export const MODELS = {
   "GreenChair_01": "assets/models/GreenChair_01.glb",
   "modern_wooden_cabinet": "assets/models/modern_wooden_cabinet.glb",
   "book_encyclopedia_set_01": "assets/models/book_encyclopedia_set_01.glb",
-  "dutch_ship_medium": "assets/models/dutch_ship_medium.glb"
+  "dutch_ship_medium": "assets/models/dutch_ship_medium.glb",
+  "char_beach": "assets/models/char_beach.glb",
+  "char_casual": "assets/models/char_casual.glb",
+  "char_business": "assets/models/char_business.glb",
+  "char_woman": "assets/models/char_woman.glb",
+  "fish_clown": "assets/models/fish_clown.glb",
+  "fish_parrot": "assets/models/fish_parrot.glb",
+  "fish_butterfly": "assets/models/fish_butterfly.glb",
+  "fish_mandarin": "assets/models/fish_mandarin.glb",
+  "fish_tuna": "assets/models/fish_tuna.glb",
+  "fish_mackerel": "assets/models/fish_mackerel.glb",
+  "fish_sword": "assets/models/fish_sword.glb",
+  "fish_sun": "assets/models/fish_sun.glb",
+  "fish_flat": "assets/models/fish_flat.glb",
+  "fish_lion": "assets/models/fish_lion.glb",
+  "fish_angler": "assets/models/fish_angler.glb",
+  "fish_cardinal": "assets/models/fish_cardinal.glb",
+  "fish_zebraclown": "assets/models/fish_zebraclown.glb",
+  "shark": "assets/models/shark.glb",
+  "manta": "assets/models/manta.glb",
+  "dolphin": "assets/models/dolphin.glb",
+  "fishing_rod": "assets/models/fishing_rod.glb",
+  "char_hoodie": "assets/models/char_hoodie.glb",
+  "char_worker": "assets/models/char_worker.glb",
+  "char_woman2": "assets/models/char_woman2.glb",
+  "char_suit": "assets/models/char_suit.glb"
 } as const;
 export type TextureId = keyof typeof TEXTURES;
 export type ModelId = keyof typeof MODELS;

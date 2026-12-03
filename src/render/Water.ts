@@ -5,16 +5,16 @@ import { wavesGLSL } from './waves';
 import { baseHeight } from '../world/heights';
 import { globalUniforms } from '../world/models/kit';
 
-const DEPTH_MIN = -460;
-const DEPTH_SIZE = 920;
-const DEPTH_RES = 512;
+const DEPTH_MIN = -520;
+const DEPTH_SIZE = 1040;
+const DEPTH_RES = 640;
 const DEPTH_MAX = 12;
 
 /** Polar grid: dense near the island, coarse towards the horizon. */
 function polarGrid(): THREE.BufferGeometry {
   const radii: number[] = [0];
   let r = 0;
-  while (r < 480) { r += r < 220 ? 2.0 : 2.8; radii.push(r); }
+  while (r < 540) { r += r < 220 ? 2.0 : 2.8; radii.push(r); }
   while (r < 6000) { r *= 1.12; radii.push(r); }
   const segs = 280;
   const pos: number[] = [];
@@ -70,9 +70,9 @@ export class Water {
       uDepthTex: { value: depthTexture() },
       uDepthMin: { value: DEPTH_MIN },
       uDepthSize: { value: DEPTH_SIZE },
-      uShallow: { value: new THREE.Color(0x3ee6d2) },
-      uMid: { value: new THREE.Color(0x13a6c9) },
-      uDeep: { value: new THREE.Color(0x0b4f8f) },
+      uShallow: { value: new THREE.Color(0x2ff2dc) },
+      uMid: { value: new THREE.Color(0x06b6dc) },
+      uDeep: { value: new THREE.Color(0x0a5cb0) },
     };
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);

@@ -1,6 +1,7 @@
 // Air activity: fly through a ring course around the island. With the Atoll Beach Club,
 // the course ends over the far atoll for a x3 payout.
 import * as THREE from 'three';
+import { terrainHeight } from '../world/heights';
 import { Course, type Gate } from './Course';
 import { bus } from '../core/EventBus';
 import { SPOTS } from '../world/layout';
@@ -15,7 +16,9 @@ function islandLoop(withAtoll: boolean): Gate[] {
   for (let i = 0; i < n; i++) {
     const a = 2.4 + (i / n) * Math.PI * 2; // start near the airfield, go around
     const r = 115 + Math.sin(i * 1.7) * 30;
-    gates.push({ pos: new THREE.Vector3(Math.cos(a) * r, 26 + Math.sin(i * 2.3) * 12 + (i % 3) * 5, Math.sin(a) * r), radius: 6 });
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    // At least 12 m above the ground (the airport plateau and mansion cliffs are high).
+    gates.push({ pos: new THREE.Vector3(x, Math.max(26 + Math.sin(i * 2.3) * 12 + (i % 3) * 5, terrainHeight(x, z) + 12), z), radius: 6 });
   }
   if (withAtoll) {
     gates.push({ pos: new THREE.Vector3(-210, 30, 170), radius: 7 });

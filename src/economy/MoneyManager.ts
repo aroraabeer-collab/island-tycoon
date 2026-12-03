@@ -29,10 +29,25 @@ export class MoneyManager {
   totalEarned = 0;
   /** Cheat: purchases never cost anything. */
   infinite = false;
+  /** Permanent multiplier from rebirths. */
+  rebirthMultiplier = 1;
+  /** Temporary income boost (playtime rewards). */
+  boostMult = 1;
+  boostSeconds = 0;
 
-  get incomePerSec() { return this.baseIncome * this.multiplier * this.judgeMultiplier; }
+  get incomePerSec() { return this.baseIncome * this.multiplier * this.judgeMultiplier * this.rebirthMultiplier * this.boostMult; }
+
+  /** Start (or extend) a temporary income boost; a stronger boost replaces a weaker one. */
+  addBoost(mult: number, seconds: number) {
+    if (mult > this.boostMult || this.boostSeconds <= 0) { this.boostMult = mult; this.boostSeconds = seconds; }
+    else if (mult === this.boostMult) this.boostSeconds += seconds;
+  }
 
   tick(dt: number) {
+    if (this.boostSeconds > 0) {
+      this.boostSeconds = Math.max(0, this.boostSeconds - dt);
+      if (this.boostSeconds === 0) this.boostMult = 1;
+    }
     const amt = this.incomePerSec * dt;
     if (amt <= 0) return;
     this.totalEarned += amt;
@@ -50,7 +65,7 @@ export class MoneyManager {
 
   /** Active income (crates, treasure, rings) goes straight to the wallet. */
   earn(amount: number): number {
-    const amt = Math.max(0, amount) * this.judgeMultiplier;
+    const amt = Math.max(0, amount) * this.judgeMultiplier * this.rebirthMultiplier;
     this.money += amt;
     this.totalEarned += amt;
     return amt;

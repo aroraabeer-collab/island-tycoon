@@ -15,6 +15,8 @@ export class AssetLoader {
   private texLoader = new THREE.TextureLoader(this.manager);
   private models = new Map<string, Promise<THREE.Group>>();
   private textures = new Map<string, THREE.Texture>();
+  /** Repeat-variant clones waiting for their shared image to finish loading. */
+  private waiting = new Map<THREE.Texture, THREE.Texture[]>();
   anisotropy = 8;
   /** 0..1 load progress of everything requested so far. */
   progress = 1;
@@ -68,11 +70,32 @@ export class AssetLoader {
     const key = path + (color ? '#c' : '#l');
     let t = this.textures.get(key);
     if (!t) {
-      t = this.texLoader.load(assetUrl(path));
+      t = this.texLoader.load(assetUrl(path), (loaded) => {
+        this.waiting.get(loaded)?.forEach((c) => { c.needsUpdate = true; });
+        this.waiting.delete(loaded);
+      });
       t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = this.anisotropy;
       this.textures.set(key, t);
+    }
+    return t;
+  }
+
+  /**
+   * A repeat variant sharing the same image (uploaded once). If the image is still loading, the clone
+   * stays dormant (version 0) and is flagged for upload when it arrives — no premature upload attempts.
+   */
+  repeated(path: string, color: boolean, repeat: number): THREE.Texture {
+    const base = this.texture(path, color);
+    if (repeat === 1) return base;
+    const t = base.clone();
+    t.repeat.set(repeat, repeat);
+    const img = base.image as { width?: number } | undefined;
+    if (!img?.width) {
+      t.version = 0;
+      const list = this.waiting.get(base);
+      if (list) list.push(t); else this.waiting.set(base, [t]);
     }
     return t;
   }

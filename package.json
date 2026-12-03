@@ -1,5 +1,5 @@
 {
-  "name": "island-tycoon",
+  "name": "sundown-resort",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,13 +9,16 @@
     "preview": "vite preview",
     "test": "vitest run",
     "assets": "node scripts/fetch-assets.mjs",
-    "shot": "node scripts/cdp-run.mjs"
+    "shot": "node scripts/cdp-run.mjs",
+    "server": "node server/index.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
     "gsap": "^3.15.1",
     "n8ao": "^2.1.0",
-    "three": "^0.187.0"
+    "playcanvas": "^2.24.3",
+    "three": "^0.187.0",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

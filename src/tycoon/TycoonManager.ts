@@ -23,8 +23,12 @@ export class TycoonManager {
     this.state = new TycoonState(money);
   }
 
+  /** Visiting someone else's island: no pads, no purchases. */
+  readOnly = false;
+
   /** Spawn pads for whatever is currently available (call after restoring a save). */
   syncPads() {
+    if (this.readOnly) return;
     for (const id of this.state.available) if (!this.buttons.has(id)) {
       this.buttons.set(id, new TycoonButton(BUTTON_BY_ID.get(id)!, this.scene));
     }
@@ -56,6 +60,7 @@ export class TycoonManager {
   }
 
   update(player: THREE.Vector3, time: number, dt: number) {
+    if (this.readOnly) return;
     for (const [id, btn] of this.buttons) {
       btn.setAffordable(this.money.canAfford(btn.def.cost));
       btn.update(time);

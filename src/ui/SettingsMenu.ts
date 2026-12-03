@@ -79,6 +79,9 @@ export class SettingsMenu {
           <label class="row"><span>Volume</span>
             <input type="range" min="0" max="100" step="1" value="${Math.round(s.volume * 100)}" data-k="volume">
             <output>${Math.round(s.volume * 100)}%</output></label>
+          <label class="row"><span>Music</span>
+            <input type="range" min="0" max="100" step="1" value="${Math.round(s.music * 100)}" data-k="music">
+            <output>${Math.round(s.music * 100)}%</output></label>
         </section>
         <section>
           <h3>Graphics</h3>
@@ -86,6 +89,9 @@ export class SettingsMenu {
             ${GRAPHICS.map((g) => `<button role="radio" aria-checked="${s.graphics === g.id}" class="${s.graphics === g.id ? 'on' : ''}" data-g="${g.id}" title="${g.hint}">${g.label}</button>`).join('')}
           </div>
           <p class="muted">${GRAPHICS.find((g) => g.id === s.graphics)!.hint}</p>
+          <label class="row"><span>Vivid colours</span>
+            <input type="range" min="0" max="100" step="1" value="${Math.round(s.vivid * 100)}" data-k="vivid">
+            <output>${Math.round(s.vivid * 100)}%</output></label>
           <label class="row check"><input type="checkbox" data-k="showFps" ${s.showFps ? 'checked' : ''}><span>Show FPS counter</span></label>
         </section>
         <section>
@@ -116,10 +122,10 @@ export class SettingsMenu {
 
     this.root.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((el) => {
       el.addEventListener('input', () => {
-        const k = el.dataset.k as 'volume' | 'sensitivity';
+        const k = el.dataset.k as 'volume' | 'sensitivity' | 'music' | 'vivid';
         const v = Number(el.value) / 100;
         this.set(k, v);
-        el.nextElementSibling!.textContent = k === 'volume' ? `${el.value}%` : `${v.toFixed(2)}x`;
+        el.nextElementSibling!.textContent = k === 'sensitivity' ? `${v.toFixed(2)}x` : `${el.value}%`;
       });
     });
     this.root.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((el) => {

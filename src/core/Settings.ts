@@ -10,6 +10,10 @@ export interface Settings {
   sensitivity: number;
   invertY: boolean;
   showFps: boolean;
+  /** Music volume 0..1 (relative to master). */
+  music: number;
+  /** Colour vibrance 0 (natural) .. 1 (vivid). */
+  vivid: number;
 }
 
 export const SETTINGS_KEY = 'island-tycoon-settings';
@@ -20,6 +24,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sensitivity: 1,
   invertY: false,
   showFps: false,
+  music: 0.55,
+  vivid: 0.75,
 };
 
 const clampNum = (v: unknown, lo: number, hi: number, fallback: number) =>
@@ -36,6 +42,8 @@ export function parseSettings(raw: string | null): Settings {
     sensitivity: clampNum(o.sensitivity, 0.2, 3, DEFAULT_SETTINGS.sensitivity),
     invertY: typeof o.invertY === 'boolean' ? o.invertY : DEFAULT_SETTINGS.invertY,
     showFps: typeof o.showFps === 'boolean' ? o.showFps : DEFAULT_SETTINGS.showFps,
+    music: clampNum(o.music, 0, 1, DEFAULT_SETTINGS.music),
+    vivid: clampNum(o.vivid, 0, 1, DEFAULT_SETTINGS.vivid),
   };
 }
 

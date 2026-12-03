@@ -17,14 +17,7 @@ export interface PbrOpts {
 
 const cache = new Map<string, THREE.MeshStandardMaterial>();
 
-function tex(path: string, color: boolean, repeat: number): THREE.Texture {
-  const base = assets.texture(path, color);
-  if (repeat === 1) return base;
-  const t = base.clone(); // shares the image Source -> uploaded to the GPU once
-  t.repeat.set(repeat, repeat);
-  t.needsUpdate = true;
-  return t;
-}
+const tex = (path: string, color: boolean, repeat: number) => assets.repeated(path, color, repeat);
 
 /** Cached PBR material for a texture set. */
 export function pbr(id: TextureId, o: PbrOpts = {}): THREE.MeshStandardMaterial {
@@ -58,11 +51,15 @@ export function pbr(id: TextureId, o: PbrOpts = {}): THREE.MeshStandardMaterial 
 }
 
 /** Plain PBR material without textures (painted metal, glass, plastic, car paint...). */
-export function solid(color: number, roughness = 0.6, metalness = 0, extra: Partial<THREE.MeshPhysicalMaterialParameters> = {}) {
+export function solid(color: number, roughness = 0.6, metalness = 0, extra: Partial<THREE.MeshPhysicalMaterialParameters> = {}): THREE.MeshStandardMaterial {
   const key = `solid|${color}|${roughness}|${metalness}|${JSON.stringify(extra)}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const m = new THREE.MeshPhysicalMaterial({ color, roughness, metalness, ...extra });
+  // Only use the (heavier, separately compiled) physical shader when physical features are asked for.
+  const physical = ['clearcoat', 'transmission', 'sheen', 'iridescence', 'clearcoatRoughness'].some((k) => k in extra);
+  const m = physical
+    ? new THREE.MeshPhysicalMaterial({ color, roughness, metalness, ...extra })
+    : new THREE.MeshStandardMaterial({ color, roughness, metalness, ...(extra as THREE.MeshStandardMaterialParameters) });
   cache.set(key, m);
   return m;
 }

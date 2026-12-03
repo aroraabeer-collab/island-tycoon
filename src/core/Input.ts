@@ -13,6 +13,8 @@ export class Input {
   mouseDY = 0;
   wheel = 0;
   locked = false;
+  /** Mini-games with mouse UIs (chess, pool) turn mouse-look pointer lock off. */
+  pointerLockEnabled = true;
   private dragging = false;
 
   constructor(canvas: HTMLElement) {
@@ -25,13 +27,18 @@ export class Input {
     window.addEventListener('keyup', (e) => this.down.delete(e.code));
     window.addEventListener('blur', () => this.down.clear());
     canvas.addEventListener('click', () => {
-      if (!this.locked) canvas.requestPointerLock?.();
+      if (!this.locked && this.pointerLockEnabled) canvas.requestPointerLock?.();
     });
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
     });
-    canvas.addEventListener('mousedown', () => (this.dragging = true));
-    window.addEventListener('mouseup', () => (this.dragging = false));
+    canvas.addEventListener('mousedown', (e) => {
+      this.dragging = true;
+      // Mouse buttons become pseudo key codes (Mouse0 = left) for mini-games.
+      this.down.add(`Mouse${e.button}`);
+      this.pressed.add(`Mouse${e.button}`);
+    });
+    window.addEventListener('mouseup', (e) => { this.dragging = false; this.down.delete(`Mouse${e.button}`); });
     window.addEventListener('mousemove', (e) => {
       if (this.locked || this.dragging) {
         this.mouseDX += e.movementX;

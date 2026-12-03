@@ -1,4 +1,4 @@
-# Island Tycoon v2: Realistic Overhaul, Enterable Buildings, 9 Mini-games
+# Sundown Resort (v2): Realistic Overhaul, Enterable Buildings, 9 Mini-games
 
 ## Context
 v1 works but the user's feedback is fair:
@@ -21,19 +21,93 @@ Feasibility research is done. These CC0 sources can be downloaded by script:
 The existing tycoon loop, economy, saves, vehicle physics, settings and cheats, and dynamic resolution all stay. v2 adds a realistic presentation, interiors, and a life-sim and mini-game layer on top.
 
 ## Progress (update as phases complete)
-Stopped on 2026-11-27, partway through **P0**, to move the project to a Windows laptop.
+Last updated 2026-12-03.
 
-**P0, assets**
-- [x] `scripts/fetch-assets.mjs` + `assets.config.json`: 26 Poly Haven textures, 29 models, 1 HDRI. Already downloaded into `public/assets` (25 MB); `npm run assets` re-creates them.
-- [x] `src/assets/manifest.ts` (generated), `AssetLoader.ts`, `Materials.ts`. They're written and type-check, but nothing uses them yet.
-- [x] `CREDITS.md` (generated)
-- [ ] **NEXT:** `Renderer`. Add `N8AOPass` in place of `RenderPass`, set the composer target to `samples: 0`, add `SMAAPass` after the output pass, and have dynamic resolution turn off AO before bloom.
-- [ ] `Environment` v2: HDRI `kloofendal_43d_clear_puresky` as `scene.environment` (PMREM) and background. Find the sun direction from the brightest HDRI pixel, aim the directional light there, set fog from the horizon color, and retune exposure.
-- [ ] Add a loading progress overlay (driven by `assets.progress`) before the title screen.
+**P0, assets: DONE**
+- [x] Fetch pipeline (`npm run assets`), manifest, AssetLoader (with clones that wait for their image), PBR Materials library, CREDITS.md
+- [x] Renderer: N8AO ambient occlusion (replaces RenderPass) + SMAA. Dynamic resolution sheds AO, then bloom, then shadows.
+- [x] Environment: HDRI `kloofendal_43d_clear_puresky` background + PMREM environment with the sun clamped out. The directional sun is aimed at the HDRI's brightest pixels (`render/hdriAnalysis.ts`, tested). Fog takes the horizon color. Shadow map is 4096.
+- [ ] Loading progress overlay (driven by `assets.progress`). Still missing.
 
-**P1–P6:** not started (see the phases below).
+**P1, realistic world: mostly done**
+- [x] Terrain: `render/TerrainMaterial.ts` splat shader with 5 Poly Haven layers. Weights come from `world/splat.ts` (pure). Rock is triplanar. Each layer has a tint/colorize grade for a tropical look. No arm maps, to stay under the 16 texture-unit limit.
+- [x] Road: `asphalt_02` PBR ribbon with painted edge lines and dashes.
+- [x] Vegetation (`render/vegetation/*`): procedural palms (bark texture, alpha frond cards, coconuts, 4 instanced variants), shrubs, 3200 grass tufts, displaced PBR rocks. Card textures are painted on a canvas with color bleeding. The alpha-test shader boosts alpha by mip level so leaves don't vanish at distance.
+- [x] Buildings: `world/buildings/*`. BuildingSpec (pure + validated) feeds `generateBuilding`, which outputs walls with door/window openings, glass, frames, swinging doors, slabs with stair holes, stairs with ramp colliders, porches and hip/gable/flat roofs, batched per material through MeshBucket. The archetypes cover 13 building types (14 placed). Island uses `BUILDING_SPECS` and per-piece colliders.
+- [x] Interiors runtime (`Interiors.ts`): detects which building and level you're in; cutaway via `SHADOW_ONLY_LAYER`, so roof and upper levels are hidden but still cast shadows; doors open automatically; a pool of 2 warm point lights; indoor hemisphere fill; the camera is clamped to the interior footprint. Camera collision uses Rapier ray casts (`Game.ts` -> `CameraRig.collide`).
+- [ ] Water v2 (normal maps, better depth color, foam texture)
+- [ ] PBR re-skins for the remaining v1 props: lighthouse (round tower), collector, dropper, solar panels, pier, dock, runway, helipad, pool, gate, arch, statue, carport, pads
+- [x] PBR vehicle re-skins: all 9 tiers (realistic physics for the golf cart, speedboat and helicopter; tested in `tests/vehicles.test.ts`).
+- [x] Sports Isle terrain + bridge (see P5)
+
+**P2, interiors & life: started**
+- [x] Enterable shells for all 14 generated buildings (empty rooms with `kind` tags ready for furnishing)
+- [ ] **NEXT:** furnish rooms by `RoomKind` (`world/buildings/furnish.ts`) using Poly Haven models (sofas, chairs, tables, lamps, shelves, plants, statues) + procedural items (beds, counters, rugs, kitchen)
+- [ ] Animated player character (Quaternius via Poly Pizza; check the license), NPCs, interactables, day/night, decor pads
+
+**P2 additions done:** player is the animated CC0 Quaternius "Beach Character" (`characters/CharacterModel.ts`, skinned-bounds fix for x100 armature scale); furniture (`world/buildings/furnish.ts`, per RoomKind, Poly Haven models + batched procedural pieces, colliders, distance culling, stations for mini-games); PBR prop rebuilds (`world/props/*`, explicit deck colliders for pier/dock/pool); bark tint.
+
+**P3, mini-game framework: DONE + Fishing + Bartending**
+- [x] `minigames/MiniGame.ts` (stations, E prompt, camera/input takeover, `pay`/`finish`, records + collection saved in the save, Leave = X, pointer lock off during games), `minigames/registry.ts` (factories + stations; building stations come from furnishing).
+- [x] Fishing (`minigames/fishing/*`): rules tested; pier end + dock edge; 13 CC0 Quaternius fish species shown on catch; collection log doubles first-catch value.
+- [x] Bartending (`minigames/bartending/*`): rules tested; NPC customers (CharacterModel), order bubbles, recipe card, 3D glass layers, first-person behind the counter.
+
+**P4, indoor games: in progress**
+- [x] Chess (`minigames/chess/*`): engine perft-verified (start/Kiwipete/pos3/pos4), FEN, alpha-beta AI in a Web Worker (3 levels), real Poly Haven chess set animated.
+- [x] 8-ball pool (`minigames/pool8/*`): pure physics (sub-stepped, elastic collisions, cushions open at the pocket mouths, pockets, first contact) + rules (groups, scratch, wrong ball first, 8 early/late) + a simulating AI in a Web Worker. Numbered canvas-painted balls, cue, aim guide with ghost ball. Stations: mansion games room + both villa dens.
+- [x] Table tennis (`minigames/tabletennis/*`): pure physics (drag, bounces, net, floor) + ITTF-style rally rules + match to 11 (tested); assisted-aim returns that clear the net; mouse paddle; predictive NPC opponent.
+
+**P4 DONE.** Smoke test covers fishing, chess (worker AI), pool (break + AI shot), table tennis (rally). 93 unit tests.
+
+**Glitch-fix pass (after the user reported "very glitchy"):** the glitch probe (`?probe=1&reveal=1&preload=1`) measured the problems. Fixes:
+- startup compile freeze (`Game.preload` + loading screen + warm-up frames + texture upload)
+- dynamic resolution ping-pong (`render/AdaptiveQuality.ts`, tested; cheapest first, no auto shadow toggling hitches by default ordering, grace periods via `Renderer.settle`)
+- camera popping (props excluded via collision groups, sphere cast, glide/hold/ease, no terrain clamp indoors)
+- body flicker (hysteresis)
+- fewer shader variants (`solid()` standard by default, shared wind program)
+- pier deck collider vanishing on animated reveals
+Stairs and standing jitter verified OK.
+
+**P5, sports & water: in progress**
+- [x] Sports Isle (`world/heights.ts`: `SPORTS` rounded-rect plateau 260×200 m at x 350; terrain patch in `Terrain.ts`; water depth map widened to ±520; minimap pans to follow the player beyond the main island).
+- [x] Bridge: straight spur road `SPUR_A → SPUR_B` from the loop road (100,-28) east, deck at 6 m so boats pass under, ramps < 15% grade (tested), earth embankments on land (the loop road wins where they meet). `world/props/bridge.ts`: cable-stayed pylon, piers, railings, lamps, asphalt + markings, colliders (deck, rails, pylon legs, pier columns). Tycoon pad `p_bridge` (after the Lighthouse).
+- [x] Stadium (`world/props/stadium.ts` + `stadiumParts.ts`): 105×68 striped pitch with full markings, goals with alpha nets, 4 stands (16 tiers, seats, players' tunnel in the south stand, roofs on the long sides), ~5k instanced fans that jump on goals, LED ad boards (fictional sponsors), 4 floodlight towers, 2 canvas scoreboards. Pad `p_stadium` on the isle by the bridge landing.
+- [x] 1v1 football (`minigames/football/*`): pure ball physics (drag, bounce, rolling friction, posts/bar, nets, goal/out detection), rules (kick-off, throw-in, goal kick, corner, 3:00 clock, first to 3), agents (accel-limited movement, dribbling, kicks, sliding tackles, standing steals, keepers that position, dive to the predicted crossing point, catch/parry/distribute) and a field AI (intercept, dribble + sidestep, corner-aimed shots, goal-side defending). AI-vs-AI averages 3–6 goals per 3 minutes (tested). View: broadcast camera (C = chase cam), team rings, power bar, crowd + whistle + kick sounds (`sfx` bus event), scoreboard updates live. AI skill rises with your win record. `?play=football&aivsai` watches AI vs AI.
+- [ ] Water polo, scuba + sunken ship, racing (karts + jet-skis), Sports Isle dressing (palms, plaza, parking)
+
+**Feature batch (2026-12-03), all done:**
+- [x] Vivid colour grade (vibrance, S-curve, split tone; saturated HDRI sky; clearer haze; richer water; warmer sand) + "Vivid colours" setting.
+- [x] Daily playtime gifts (2–60 min: cash scaled to income, 2×/3× boosts, captain outfit) — `economy/playtime.ts`, `core/Meta.ts`, `ui/MetaUi.ts`, G key.
+- [x] Rebirth after the Golden Statue: permanent ×1.5/×2/×2.5… income, bigger start purse, outfits at rebirth 1/3/5 — `economy/rebirth.ts`.
+- [x] Procedural upbeat tropical soundtrack (steel drum, uke, bass, marimba, percussion) — `audio/musicScore.ts` + `Music.ts`, Music volume setting.
+- [x] Mansion wardrobe: 12 outfits (casual → professional + earned specials) with recolourable slots; 4 new CC0 Quaternius characters.
+- [x] Enterable lighthouse: spiral stairs, watch room, gallery, rotating lens + beams, spyglass that spots bonus treasure.
+- [x] Elevated airport (11 m plateau): access road, runway 18/36 markings + lights + PAPI, taxiway, apron, a jet on display in the hangar, ATC glass cab with radar and beacon, windsock.
+- [x] Renamed to **Sundown Resort**. Bushes thinned.
+- [x] Vehicles:
+  - Aloha scooter (car tier 1); a wedge V12-style supercar.
+  - Flyable Coastal Cruiser light aircraft; private jet with oval windows.
+  - E-jet-style regional airliners in random striped liveries at the gates.
+- [x] Sundown street circuit: a Monaco-inspired lap around the stadium (climb, hairpins, tunnel under the hotel, pool S-bends, yachts) with timed 2-lap races and 5 prize races a day.
+- [x] Instanced interiors (Adopt Me style): exterior shells with sealed doors and mirrored glass; doors teleport you through a loading card into the furnished interior, and the outside world is hidden while you're inside.
+- [x] Mansion decorating kiosk (Lounge): wall paint, flooring, lighting mood, outside walls, roof. Saved.
+- [x] Airport v2: the runway is extended to 230 m on a coastal strip; a wide apron with a holding line and taxi lane; an enterable passenger terminal (check-in hall, departure lounge with gate seating, departures board); two jet-bridge gates with parked regional jets; a roof sign and floodlights. New tycoon pad: Passenger Terminal + Gates.
+- [x] Flyable planes from the airport: Island Hopper twin-prop (Runway pad) and Business Jet (Hangar pad).
+  - Models: airfoil wings with hinged ailerons, elevator and rudder; twisted props; turbofans; retractable gear on the jet; nav, strobe and beacon lights.
+  - Flight model (`vehicles/fixedWing.ts`, tested): lift/drag/stall, ground effect, assisted controls.
+  - Ground handling: Rapier raycast tricycle gear.
+  - Headless check: `scripts/planesim.ts`.
+- [x] All 9 vehicles are PBR models (buggy, supercar, raft, yacht, ultralight trike, floatplane added).
+- [x] Live multiplayer island visits: `npm run server`, host code / join, avatars + name tags + vehicles, chat, live island updates.
+
+**Then:** P1 leftover (Water v2) and P6 (quests, collection book UI, loading overlay, perf pass for first-load shader compile, deploy).
+
+Dev flag: `?play=<kind>` jumps into a mini-game (e.g. `?reveal=1&quality=high&play=chess`).
 
 Decided during P0: cascaded shadow maps were rejected because they conflict with the `onBeforeCompile` shader patches. Use one shadow map that follows the player, 4096 on High.
+
+Dev flags added: `?quality=high|low` pins the graphics mode for comparable screenshots. `?at=x,y,z[,yawDeg]` teleports the player (for interior checks). `?exp= &sun= &env= &bg=` tune the lighting.
+Mansion interior check: `?reveal=1&quality=high&at=0,18.2,-99,0`.
 
 ## Architecture (new and changed modules; every file under 500 lines)
 ```

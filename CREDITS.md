@@ -1,6 +1,6 @@
 # Credits
 
-All third-party assets below are licensed **CC0 1.0** (public domain) by Poly Haven (https://polyhaven.com).
+Third-party assets. Poly Haven assets (https://polyhaven.com) are **CC0 1.0**; other licences are listed per asset.
 
 | Asset | Type | Source |
 |---|---|---|
@@ -60,3 +60,28 @@ All third-party assets below are licensed **CC0 1.0** (public domain) by Poly Ha
 | modern_wooden_cabinet | Model | https://polyhaven.com/a/modern_wooden_cabinet |
 | book_encyclopedia_set_01 | Model | https://polyhaven.com/a/book_encyclopedia_set_01 |
 | dutch_ship_medium | Model | https://polyhaven.com/a/dutch_ship_medium |
+| char_beach | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/DojKLcO34E |
+| char_casual | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/kZ3DmIoGip |
+| char_business | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/JFrLIKqvCH |
+| char_woman | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/nIItLV9nxS |
+| fish_clown | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/769fHo3eEB |
+| fish_parrot | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/lj0WFfJkbb |
+| fish_butterfly | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/s2MkBeSzGy |
+| fish_mandarin | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/h6M5zlF5Yx |
+| fish_tuna | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/kwhaORGzCC |
+| fish_mackerel | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/uassUTYYae |
+| fish_sword | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/7hMOlBjln0 |
+| fish_sun | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/UpDxLf8yue |
+| fish_flat | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/X5EjEA6fMF |
+| fish_lion | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/czsz9Baw86 |
+| fish_angler | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/MRjSlwCjHM |
+| fish_cardinal | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/YyZyVhg2Jq |
+| fish_zebraclown | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/6jO6q4uCdh |
+| shark | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/sZR8AMLMz5 |
+| manta | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/yzD8b7ZHZm |
+| dolphin | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/3LzFgI3GLO |
+| fishing_rod | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/skqPvEIpve |
+| char_hoodie | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/gKLBoRsyKe |
+| char_worker | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/Yg2bQZO6Hj |
+| char_woman2 | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/qJ2gsTUBHL |
+| char_suit | Model (Quaternius, CC0 1.0) | https://poly.pizza/m/mQnGoME1ez |

@@ -4,6 +4,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import { Physics } from '../core/Physics';
 import type { Input } from '../core/Input';
 import { character } from '../world/models/props';
+import { CharacterModel } from '../characters/CharacterModel';
 import { baseHeight, terrainHeight } from '../world/heights';
 
 const HALF_H = 0.55;
@@ -30,8 +31,12 @@ export class Character {
 
   constructor(scene: THREE.Scene, physics: Physics, spawn: THREE.Vector3) {
     const R = Physics.R;
+    // Blocky placeholder shows until the animated CC0 character has loaded.
     const m = character();
-    this.root = m.root;
+    this.root = new THREE.Group();
+    this.root.add(m.root);
+    this.model = new CharacterModel('char_beach');
+    this.model.ready.then(() => { this.root.remove(m.root); this.root.add(this.model.root); }).catch(() => { /* keep placeholder */ });
     this.legs = m.legs;
     this.arms = m.arms;
     this.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
@@ -48,6 +53,12 @@ export class Character {
     this.ctrl.setSlideEnabled(true);
     this.syncVisual(0);
     this.lastSafe.copy(spawn);
+  }
+
+  /** Turn to face a yaw (0 = +Z) at once. */
+  face(yaw: number) {
+    this.heading = yaw;
+    this.root.rotation.y = yaw;
   }
 
   teleport(p: THREE.Vector3) {
@@ -100,6 +111,23 @@ export class Character {
   }
 
   private speed = 0;
+  /** Current walking/running speed (m/s), for animation and multiplayer. */
+  get horizontalSpeed() { return this.speed; }
+  model: CharacterModel;
+
+  /** Swap to another outfit model (keeps the physics body; the old model stays until the new one loads). */
+  setOutfit(model: string, tints: Record<string, string>) {
+    const next = new CharacterModel(model);
+    next.setTints(tints);
+    next.ready.then(() => {
+      const old = this.model;
+      this.root.remove(old.root);
+      old.dispose();
+      next.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+      this.root.add(next.root);
+      this.model = next;
+    }).catch(() => { /* keep the current look */ });
+  }
 
   syncVisual(dt: number) {
     const t = this.body.translation();
@@ -108,6 +136,14 @@ export class Character {
     let d = this.heading - this.root.rotation.y;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     this.root.rotation.y += d * Math.min(1, dt * 12);
+    if (this.model.loaded) {
+      this.model.update(dt);
+      if (!this.grounded) this.model.play('run', 0.15, 0.6);
+      else if (this.speed < 0.4) this.model.play('idle', 0.25);
+      else if (this.speed < 4) { this.model.play('walk', 0.2); this.model.setTimeScale(Math.max(0.6, this.speed / 2.2)); }
+      else { this.model.play('run', 0.2); this.model.setTimeScale(Math.max(0.7, this.speed / WALK)); }
+      return;
+    }
     const swing = Math.sin(this.walkPhase) * Math.min(1, this.speed / WALK) * 0.8;
     this.legs[0].rotation.x = swing;
     this.legs[1].rotation.x = -swing;

@@ -6,10 +6,13 @@ import { BUTTONS, ZONE_NAMES } from '../tycoon/progression';
 import type { TycoonState } from '../tycoon/TycoonState';
 import type { Zone } from '../world/layout';
 import type { Marker } from '../activities/types';
-import { terrainHeight, roadQuery, ROAD_HALF_WIDTH } from '../world/heights';
+import { terrainHeight, roadQuery, spurQuery, ROAD_HALF_WIDTH } from '../world/heights';
 
 const MAP_RANGE = 210;
 const MAP_PX = 200;
+/** World rect covered by the pre-rendered map (main island, atoll, Sports Isle); the view pans over it. */
+const MAP_WORLD = { x0: -400, x1: 520, z0: -240, z1: 320 };
+const MAP_MPP = 2.1; // meters per base-map pixel
 
 const el = (tag: string, cls: string, parent: HTMLElement, html = '') => {
   const e = document.createElement(tag);
@@ -109,33 +112,41 @@ export class HUD {
 
   private renderMapBase(): HTMLCanvasElement {
     const c = document.createElement('canvas');
-    const N = MAP_PX;
-    c.width = c.height = N;
+    const NX = Math.round((MAP_WORLD.x1 - MAP_WORLD.x0) / MAP_MPP), NZ = Math.round((MAP_WORLD.z1 - MAP_WORLD.z0) / MAP_MPP);
+    c.width = NX; c.height = NZ;
     const g = c.getContext('2d')!;
-    const img = g.createImageData(N, N);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const x = -MAP_RANGE + (i / N) * MAP_RANGE * 2, z = -MAP_RANGE + (j / N) * MAP_RANGE * 2;
+    const img = g.createImageData(NX, NZ);
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      const x = MAP_WORLD.x0 + (i + 0.5) * MAP_MPP, z = MAP_WORLD.z0 + (j + 0.5) * MAP_MPP;
       const h = terrainHeight(x, z);
       let col: number[];
       if (h < 0) { const d = Math.min(1, -h / 8); col = [60 - 40 * d, 210 - 110 * d, 215 - 60 * d]; }
       else if (h < 2.6) col = [240, 222, 170];
       else col = [110 + h * 3, 180 - h * 2, 90];
       if (h > 0 && roadQuery(x, z).dist < ROAD_HALF_WIDTH) col = [70, 72, 80];
-      const k = (j * N + i) * 4;
+      if (x > 95 && x < 280 && z > -40 && z < -10 && spurQuery(x, z).dist < ROAD_HALF_WIDTH) col = [70, 72, 80];
+      const k = (j * NX + i) * 4;
       img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = 255;
     }
     g.putImageData(img, 0, 0);
     return c;
   }
 
+  private mapCenter = new THREE.Vector2();
+
   private drawMap(player: THREE.Vector3, heading: number, markers: Marker[]) {
     const g = this.mapCtx;
     const S = MAP_PX * 2;
-    const toPx = (x: number, z: number) => [((x + MAP_RANGE) / (MAP_RANGE * 2)) * S, ((z + MAP_RANGE) / (MAP_RANGE * 2)) * S];
+    // Fixed over the main island; pans to follow the player beyond it (atoll, Sports Isle).
+    const follow = (v: number, free: number) => Math.sign(v) * Math.max(0, Math.abs(v) - free);
+    this.mapCenter.lerp(new THREE.Vector2(follow(player.x, 120), follow(player.z, 120)), 0.15);
+    const cx = this.mapCenter.x, cz = this.mapCenter.y;
+    const toPx = (x: number, z: number) => [((x - cx + MAP_RANGE) / (MAP_RANGE * 2)) * S, ((z - cz + MAP_RANGE) / (MAP_RANGE * 2)) * S];
     g.fillStyle = '#1b6f95';
     g.fillRect(0, 0, S, S);
     g.imageSmoothingEnabled = true;
-    g.drawImage(this.mapBase, 0, 0, S, S);
+    const sx = (cx - MAP_RANGE - MAP_WORLD.x0) / MAP_MPP, sz = (cz - MAP_RANGE - MAP_WORLD.z0) / MAP_MPP, sw = (MAP_RANGE * 2) / MAP_MPP;
+    g.drawImage(this.mapBase, sx, sz, sw, sw, 0, 0, S, S);
     for (const m of markers) {
       let [px, py] = toPx(m.x, m.z);
       const off = px < 8 || py < 8 || px > S - 8 || py > S - 8;

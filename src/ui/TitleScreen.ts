@@ -1,5 +1,5 @@
 // Title card shown over the live island; resolves when the player clicks Play.
-export const GAME_TITLE = 'Island Tycoon';
+export const GAME_TITLE = 'Sundown Resort';
 
 export function showTitle(root: HTMLElement, hasSave: boolean): Promise<{ reset: boolean }> {
   const wrap = document.createElement('div');

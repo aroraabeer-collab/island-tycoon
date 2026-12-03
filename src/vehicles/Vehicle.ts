@@ -42,12 +42,19 @@ export abstract class Vehicle {
     return v ? Math.hypot(v.x, v.y, v.z) : 0;
   }
 
+  /** Camera preset name while driving (see CameraRig PRESETS). */
+  get camPreset(): string { return 'car'; }
+
+  /** Slow enough to climb out. */
+  get canExit() { return this.speed < 4; }
+
   setTier(tier: number, animate: boolean) {
     if (tier <= this.tier) return;
     this.tier = tier;
     if (this.model) this.group.remove(this.model.root);
     this.model = VEHICLE_MODELS[this.kind][tier]();
-    this.model.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+    // Solid parts cast shadows; glass, decals and the rotor blur disc don't.
+    this.model.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.castShadow = !(m.material as THREE.Material).transparent; });
     this.group.add(this.model.root);
     this.group.visible = true;
     const pose = this.body ? { p: this.body.translation(), r: this.body.rotation() } : null;
